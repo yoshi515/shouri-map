@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>勅使地区 消防水利 現地調査</title>
+<link rel="stylesheet" href="lib/leaflet.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-180.png">
+<meta name="theme-color" content="#c0392b">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-title" content="消防水利">
+<style>
+:root{--bg:#eef1f3;--panel:#fff;--ink:#1b2a33;--sub:#5d6e78;--line:#d3dbe0;--red:#c0392b;--ok:#2f855a;--chk:#c98a0a;--gone:#718096;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a20;--panel:#17252d;--ink:#e6eef2;--sub:#9db0ba;--line:#2c3f49;--red:#e5604f;--ok:#48b27d;--chk:#e0a93a;--gone:#8d9bb0}}
+:root[data-theme="dark"]{--bg:#0f1a20;--panel:#17252d;--ink:#e6eef2;--sub:#9db0ba;--line:#2c3f49;--red:#e5604f;--ok:#48b27d;--chk:#e0a93a;--gone:#8d9bb0}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Hiragino Sans","Yu Gothic UI","Noto Sans JP",Meiryo,sans-serif}
+.wrap{max-width:640px;margin:0 auto;padding:16px}
+h1{font-size:20px;margin:0 0 10px}
+.bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden;display:flex}
+.bar i{display:block;height:100%}
+.sum{font-size:13px;color:var(--sub);margin:6px 0 12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+select,input[type=text],input[type=number],input[type=search]{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:44px}
+select{flex:1;min-width:120px}
+button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 12px;min-height:44px;cursor:pointer}
+button.pri{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+button[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);font-weight:700}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.card{background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--line);border-radius:8px;margin-bottom:8px}
+.card.s-ok{border-left-color:var(--ok)}.card.s-check{border-left-color:var(--chk)}.card.s-gone{border-left-color:var(--gone)}
+.head{display:block;width:100%;text-align:left;border:0;background:transparent;padding:10px 12px;min-height:56px}
+.head strong{display:block}.sub{display:block;font-size:13px;color:var(--sub)}
+.tag{font-size:12px;color:var(--sub)}
+.body{padding:0 12px 12px;display:grid;gap:10px}
+.btns{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.btns button{padding:6px 2px;font-size:13px}
+.body input[type=text]{width:100%}
+.small{font-size:13px;color:var(--sub)}
+a{color:var(--ink);font-weight:600}
+details.form{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:12px}
+summary{cursor:pointer;font-weight:700;min-height:32px}
+.fg{display:grid;gap:8px;margin-top:8px}
+h2{font-size:15px;margin:16px 0 8px}
+#msg{font-size:13px;color:var(--red);min-height:1.4em}
+.note{background:var(--panel);border:1px solid var(--chk);border-radius:8px;padding:8px 12px;font-size:13px;margin-bottom:10px}
+#map{height:46vh;min-height:280px;border:1px solid var(--line);border-radius:8px;margin-bottom:8px;z-index:0}
+.info{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin-bottom:10px;display:grid;gap:6px}
+.info .row{margin-bottom:0}
+.me{width:18px;height:18px;border-radius:50%;background:#1d6fd8;border:3px solid #fff;box-shadow:0 0 0 1px #1d6fd8}
+#unsaved{font-size:13px;font-weight:700;color:var(--red);margin:-6px 0 12px}
+.legend{font-size:12px;color:var(--sub);margin:0 0 8px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.legend span.k{display:inline-block;width:12px;height:12px;border:1px solid rgba(0,0,0,.4);vertical-align:-1px;margin-right:3px}
+.pinw{width:26px;height:26px;display:flex;align-items:center;justify-content:center}
+.pin{width:18px;height:18px;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.5);box-sizing:border-box}
+.pin.hyd{border-radius:50%}.pin.tank{border-radius:3px}
+.pin.s-none{background:var(--red)}.pin.s-ok{background:var(--ok)}.pin.s-check{background:var(--chk)}.pin.s-gone{background:var(--gone)}
+.pin.sel{outline:3px solid #1b2a33;outline-offset:2px}
+.mv{width:26px;height:26px;border-radius:50%;background:#1d6fd8;border:3px solid #fff;box-shadow:0 0 0 2px #1d6fd8}
+.orig{width:16px;height:16px;border-radius:50%;border:2px dashed #333;background:rgba(255,255,255,.5)}
+</style></head><body><div class="wrap">
+<h1>勅使地区 消火栓・防火水そう 現地調査</h1>
+<div class="small" style="margin-bottom:8px">確認した結果は、この端末のブラウザに記録されます。作業が終わったら「CSVを保存」か「CSVを送る」を押してください。</div>
+<div class="note" id="offline" hidden>圏外です。一覧と記録は使えます。地図は、前に表示した範囲だけ出ます。</div>
+<details class="form" id="inst" hidden><summary>ホーム画面に入れる方法</summary><div class="fg small"><button id="instb" class="pri" hidden>ホーム画面に入れる</button><div>Android(Chrome): 右上のメニュー「⋮」→「ホーム画面に追加」</div><div>iPhone(Safari): 共有ボタン →「ホーム画面に追加」。追加したあとは、必ずアイコンから開いてください(Safariで入れた記録は、アイコン側に引き継がれないことがあります)。</div></div></details>
+<div class="note" id="nosave" hidden>この端末では記録を保存できません。ページを閉じると入力が消えます。こまめに「CSVを保存」を押してください。</div>
+<div class="row"><input type="text" id="who" placeholder="あなたの名前(確認者としてCSVに記録)" aria-label="あなたの名前" autocomplete="off" style="flex:1;min-width:160px"></div>
+<div class="bar" id="bar" aria-hidden="true"></div>
+<div class="sum" id="sum"></div>
+<div id="unsaved" role="status" hidden></div>
+<div class="row"><button id="bm" aria-pressed="true">地図</button><button id="bp" aria-pressed="false">写真</button></div>
+<div class="legend" aria-hidden="true"><span><span class="k" style="border-radius:50%;background:#888"></span>消火栓</span><span><span class="k" style="border-radius:2px;background:#888"></span>防火水そう</span><span><span class="k" style="background:var(--red)"></span>未確認</span><span><span class="k" style="background:var(--ok)"></span>確認済み</span><span><span class="k" style="background:var(--chk)"></span>要確認</span><span><span class="k" style="background:var(--gone)"></span>なし・撤去</span></div>
+<div id="map" role="application" aria-label="地図"></div>
+<div class="info" id="info"></div>
+<details class="form"><summary>新しい地点を登録する</summary><div class="fg" id="form"></div></details>
+<div class="row"><select id="ft" aria-label="町名"></select><select id="fs" aria-label="確認状況"></select><select id="fy" aria-label="種別"></select></div>
+<div class="row"><input type="search" id="q" placeholder="住所・目印で探す" aria-label="住所・目印で探す" style="flex:1;min-width:140px"></div>
+<div class="row"><button id="near" aria-pressed="false">現在地から近い順</button><button id="resort" hidden>並べ直す</button></div>
+<div class="row"><button id="exp" class="pri">CSVを保存</button><button id="share" class="pri" hidden>CSVを送る(LINEなど)</button></div>
+<details class="form"><summary>保存したCSVを読み込む</summary><div class="fg"><div class="small">前のアプリや、このアプリで保存したCSVの記録を取り込みます。同じ地点は、確認日時が新しいほうを残します。</div><input type="file" id="imp" accept=".csv,text/csv,text/comma-separated-values,application/vnd.ms-excel" aria-label="CSVファイルを選ぶ"><div class="fg" id="impr" role="status"></div></div></details>
+<div id="msg" role="status"></div>
+<div id="list"></div>
+<p class="small">地図は<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener noreferrer">地理院タイル</a>(国土地理院)を表示しています。</p>
+</div>
+<script src="lib/leaflet.js"></script>
+<script>
+/* 元データ(勅使地区_消火栓 2.csv の100件。個人宅の氏名4件だけ「個人宅前」「個人宅横」に置き換え。ほかの文言は無改変) */
+const D=[{"id":"001915","type":"消火栓","addr":"勅使町24番地1","mark":"勅使小学校","lat":36.3033764,"lon":136.3889386,"diam":"75"},{"id":"002768","type":"防火水そう","addr":"勅使町ヌ10","mark":"勅使町集会場前","lat":36.3038264,"lon":136.3899858,"diam":"40"},{"id":"001921","type":"消火栓","addr":"勅使町ハ25番地2","mark":"ちょくし町クリニック","lat":36.3027377,"lon":136.3938492,"diam":"200"},{"id":"001913","type":"消火栓","addr":"勅使町ハ33番地","mark":"","lat":36.3036182,"lon":136.3935907,"diam":"150"},{"id":"001917","type":"消火栓","addr":"勅使町ハ3番地2","mark":"㈱宮下撚糸勅使工場","lat":36.3032682,"lon":136.3939409,"diam":"75"},{"id":"001914","type":"消火栓","addr":"勅使町ハ59番地","mark":"荒河電気商会","lat":36.3037321,"lon":136.3952101,"diam":"150"},{"id":"001916","type":"消火栓","addr":"勅使町リ110番地2","mark":"北出酒店","lat":36.3023099,"lon":136.3899469,"diam":"200"},{"id":"002769","type":"防火水そう","addr":"勅使町リ125","mark":"願成寺無量寿堂敷地内","lat":36.3024099,"lon":136.3904246,"diam":"54.1"},{"id":"001912","type":"消火栓","addr":"勅使町リ44番地","mark":"","lat":36.3034737,"lon":136.3918215,"diam":"150"},{"id":"001911","type":"消火栓","addr":"勅使町リ72番地","mark":"洗心寺横無量寺堂","lat":36.3033487,"lon":136.3907967,"diam":"150"},{"id":"002770","type":"防火水そう","addr":"勅使町ル41-2","mark":"勅使分団車庫横","lat":36.3017628,"lon":136.3905468,"diam":"40"},{"id":"001919","type":"消火栓","addr":"勅使町ル41番地12","mark":"勅使保育所広場","lat":36.3017628,"lon":136.3905468,"diam":"75"},{"id":"001920","type":"消火栓","addr":"勅使町ヲ104番地","mark":"田島米販店","lat":36.3005157,"lon":136.3906358,"diam":"75"},{"id":"001922","type":"消火栓","addr":"勅使町ヲ48番地1","mark":"勅使町郵便局","lat":36.3022544,"lon":136.3916522,"diam":"200"},{"id":"001918","type":"消火栓","addr":"勅使町ヲ90番地2","mark":"でんきのパルム日根","lat":36.3018322,"lon":136.3909829,"diam":"75"},{"id":"001923","type":"消火栓","addr":"勅使町ﾘ50番地","mark":"","lat":36.3038181,"lon":136.3915383,"diam":"75"},{"id":"001985","type":"消火栓","addr":"上野町ツ1番地","mark":"","lat":36.2988099,"lon":136.3764514,"diam":"300"},{"id":"001988","type":"消火栓","addr":"上野町ツ69番地","mark":"上野神社入口","lat":36.2997043,"lon":136.3771346,"diam":"150"},{"id":"001986","type":"消火栓","addr":"上野町ツ84番地","mark":"","lat":36.2994126,"lon":136.3773374,"diam":"300"},{"id":"001990","type":"消火栓","addr":"上野町ヌ79番地１","mark":"塩崎化成工業","lat":36.2972379,"lon":136.3779237,"diam":"75"},{"id":"001989","type":"消火栓","addr":"上野町ル14番地","mark":"","lat":36.2981322,"lon":136.3770515,"diam":"75"},{"id":"001987","type":"消火栓","addr":"上野町子103番地1","mark":"ＪＡ南支店","lat":36.3000152,"lon":136.3793656,"diam":"300"},{"id":"001978","type":"消火栓","addr":"二子塚町ハ111番地","mark":"","lat":36.304987,"lon":136.3800952,"diam":"75"},{"id":"001980","type":"消火栓","addr":"二子塚町ハ13番地","mark":"","lat":36.3057008,"lon":136.3794813,"diam":"100"},{"id":"001979","type":"消火栓","addr":"二子塚町ハ34番地","mark":"","lat":36.3057563,"lon":136.3799674,"diam":"100"},{"id":"002785","type":"防火水そう","addr":"二子塚町ハ51","mark":"個人宅前","lat":36.3061646,"lon":136.380234,"diam":"41.3"},{"id":"001977","type":"消火栓","addr":"二子塚町ハ86番地4","mark":"","lat":36.3049204,"lon":136.3806785,"diam":"150"},{"id":"001976","type":"消火栓","addr":"二子塚町ホ13番地1","mark":"㈲大和自動車","lat":36.3041538,"lon":136.3815895,"diam":"150"},{"id":"001981","type":"消火栓","addr":"二子塚町リ1番地3","mark":"平田自動車商会","lat":36.3087198,"lon":136.3793564,"diam":"150"},{"id":"002786","type":"防火水そう","addr":"二子塚町ロ13","mark":"二子塚町稲荷神社前","lat":36.3043343,"lon":136.3795869,"diam":"40"},{"id":"001994","type":"消火栓","addr":"森町ル11番地","mark":"県道交差点付近","lat":36.3011542,"lon":136.3822923,"diam":"300"},{"id":"001993","type":"消火栓","addr":"森町ル167番地","mark":"新宅工務店","lat":36.3025291,"lon":136.3822672,"diam":"150"},{"id":"002788","type":"防火水そう","addr":"森町ル201-1","mark":"森町公民館敷地内","lat":36.3003985,"lon":136.3833674,"diam":"41.4"},{"id":"001995","type":"消火栓","addr":"森町ル201番地1","mark":"森町公民館","lat":36.3011098,"lon":136.3824506,"diam":"150"},{"id":"002784","type":"防火水そう","addr":"河原町イ10","mark":"河原町コミュニティセンター敷地内","lat":36.3054122,"lon":136.3874748,"diam":"41.8"},{"id":"001973","type":"消火栓","addr":"河原町イ25番地","mark":"","lat":36.305451,"lon":136.3864888,"diam":"75"},{"id":"001972","type":"消火栓","addr":"河原町イ40番地","mark":"","lat":36.3051177,"lon":136.3860306,"diam":"75"},{"id":"001971","type":"消火栓","addr":"河原町イ57番地","mark":"東野撚糸","lat":36.304715,"lon":136.3869388,"diam":"75"},{"id":"001974","type":"消火栓","addr":"河原町ト18番地","mark":"駒谷工業㈱","lat":36.3075895,"lon":136.3841779,"diam":"75"},{"id":"001975","type":"消火栓","addr":"河原町ホ66番地3","mark":"","lat":36.3059064,"lon":136.3839364,"diam":"75"},{"id":"001968","type":"消火栓","addr":"河原町ロ12番地","mark":"","lat":36.3050234,"lon":136.3903356,"diam":"75"},{"id":"001967","type":"消火栓","addr":"河原町ロ2番地1","mark":"幸栄堂彩菓工場","lat":36.3062843,"lon":136.3901134,"diam":"100"},{"id":"001969","type":"消火栓","addr":"河原町ロ35番地1","mark":"","lat":36.3050511,"lon":136.3890691,"diam":"75"},{"id":"001970","type":"消火栓","addr":"河原町ロ73番地7","mark":"室岡石材資材置場","lat":36.3050678,"lon":136.3880831,"diam":"75"},{"id":"001931","type":"消火栓","addr":"宇谷町ソ34番地","mark":"","lat":36.302002,"lon":136.4035619,"diam":"75"},{"id":"001932","type":"消火栓","addr":"宇谷町ソ5番地","mark":"","lat":36.3021853,"lon":136.4020982,"diam":"150"},{"id":"002775","type":"防火水そう","addr":"宇谷町タ1-1（宇谷野工業第二団地）","mark":"㈱ソレイユ横","lat":36.2990246,"lon":136.4024539,"diam":"40.4"},{"id":"001938","type":"消火栓","addr":"宇谷町タ1番地2","mark":"㈲幸栄堂宇谷野工場","lat":36.2996849,"lon":136.4001697,"diam":"150"},{"id":"001937","type":"消火栓","addr":"宇谷町タ1番地5","mark":"㈱タカノクリエイト","lat":36.2984385,"lon":136.4007541,"diam":"150"},{"id":"001936","type":"消火栓","addr":"宇谷町タ1番地8","mark":"石川樹脂工業㈱","lat":36.2984218,"lon":136.4023345,"diam":"100"},{"id":"001935","type":"消火栓","addr":"宇谷町タ1番地9","mark":"(株)サポート","lat":36.2984746,"lon":136.4033206,"diam":"100"},{"id":"001934","type":"消火栓","addr":"宇谷町タ38番地4","mark":"宇谷野団地最奥部","lat":36.2985357,"lon":136.4007265,"diam":"100"},{"id":"002776","type":"防火水そう","addr":"宇谷町タ61-2（宇谷野工業第二団地）","mark":"","lat":36.2985357,"lon":136.4007265,"diam":"40.4"},{"id":"001933","type":"消火栓","addr":"宇谷町ツ43番地","mark":"","lat":36.3024992,"lon":136.4030702,"diam":"75"},{"id":"001929","type":"消火栓","addr":"宇谷町ヌ1番地","mark":"","lat":36.3022715,"lon":136.4049673,"diam":"150"},{"id":"001927","type":"消火栓","addr":"宇谷町ハ20番地","mark":"瀬川木材","lat":36.3029714,"lon":136.4058727,"diam":"75"},{"id":"001926","type":"消火栓","addr":"宇谷町ハ5番地1","mark":"中島製茶店","lat":36.3030547,"lon":136.4044368,"diam":"75"},{"id":"002771","type":"防火水そう","addr":"宇谷町ハ6-2","mark":"宇谷町集会場横","lat":36.3025283,"lon":136.4049616,"diam":"40"},{"id":"002773","type":"防火水そう","addr":"宇谷町ヤ1-14（宇谷野工業第一団地）","mark":"公園内（㈱エリオ付近）","lat":36.3009325,"lon":136.3970294,"diam":"43.5"},{"id":"002774","type":"防火水そう","addr":"宇谷町ヤ1-3（宇谷野工業第一団地）","mark":"㈱中谷金型前","lat":36.3002159,"lon":136.3953214,"diam":"43.5"},{"id":"001944","type":"消火栓","addr":"宇谷町ヤ1番地14","mark":"公園付近（ワイヤーテクノ付近）","lat":36.3009325,"lon":136.3970294,"diam":"100"},{"id":"001942","type":"消火栓","addr":"宇谷町ヤ1番地29","mark":"エアロクラートジャパン","lat":36.3008739,"lon":136.3970745,"diam":"100"},{"id":"001945","type":"消火栓","addr":"宇谷町ヤ1番地33","mark":"宇谷野団地Ｔ字路","lat":36.3009325,"lon":136.3970294,"diam":"150"},{"id":"001943","type":"消火栓","addr":"宇谷町ヤ1番地38","mark":"加賀技研㈱","lat":36.3010492,"lon":136.3981821,"diam":"100"},{"id":"001941","type":"消火栓","addr":"宇谷町ヤ1番地41","mark":"石川樹脂工業(株)倉庫","lat":36.3018351,"lon":136.3953407,"diam":"100"},{"id":"001940","type":"消火栓","addr":"宇谷町ヤ番地24","mark":"福栄鋼材㈱加賀工場付近","lat":36.3005353,"lon":136.3973489,"diam":"100"},{"id":"001939","type":"消火栓","addr":"宇谷町ヤ番地8","mark":"㈱ワイヤーテクノ加賀工場","lat":36.3005353,"lon":136.3973489,"diam":"100"},{"id":"001930","type":"消火栓","addr":"宇谷町ル22番地","mark":"","lat":36.3025381,"lon":136.4040452,"diam":"75"},{"id":"002772","type":"防火水そう","addr":"宇谷町ル37","mark":"個人宅前","lat":36.3017715,"lon":136.4043952,"diam":"40.4"},{"id":"001928","type":"消火栓","addr":"宇谷町ル5番地","mark":"","lat":36.3015826,"lon":136.4046729,"diam":"150"},{"id":"001925","type":"消火栓","addr":"宇谷町ロ98番地","mark":"中ノ橋付近","lat":36.3033963,"lon":136.4035146,"diam":"75"},{"id":"001947","type":"消火栓","addr":"宇谷町丁54番地1","mark":"宇谷野団地入口","lat":36.3020102,"lon":136.3995596,"diam":"100"},{"id":"001946","type":"消火栓","addr":"宇谷町丁8番地1","mark":"","lat":36.301027,"lon":136.3999902,"diam":"150"},{"id":"001924","type":"消火栓","addr":"宇谷町子87番地甲","mark":"","lat":36.3034323,"lon":136.4020259,"diam":"75"},{"id":"001948","type":"消火栓","addr":"宇谷町戊48番地","mark":"","lat":36.3030628,"lon":136.396846,"diam":"150"},{"id":"002777","type":"防火水そう","addr":"栄谷町33の2","mark":"個人宅前","lat":36.3079482,"lon":136.3984958,"diam":"41.3"},{"id":"001955","type":"消火栓","addr":"栄谷町カ200番地8","mark":"","lat":36.3080454,"lon":136.3982624,"diam":"75"},{"id":"001953","type":"消火栓","addr":"栄谷町カ41番地","mark":"","lat":36.3073927,"lon":136.3981707,"diam":"150"},{"id":"001952","type":"消火栓","addr":"栄谷町カ57番地2","mark":"白山神社","lat":36.30704,"lon":136.3979263,"diam":"150"},{"id":"001950","type":"消火栓","addr":"栄谷町ナ48番地","mark":"丸山古墳","lat":36.305479,"lon":136.399178,"diam":"75"},{"id":"002778","type":"防火水そう","addr":"栄谷町ル13","mark":"個人宅横","lat":36.3066679,"lon":136.3990262,"diam":"40"},{"id":"001956","type":"消火栓","addr":"栄谷町ル166番地1","mark":"","lat":36.3084871,"lon":136.4004482,"diam":"150"},{"id":"001951","type":"消火栓","addr":"栄谷町ル38番地","mark":"白山神社裏","lat":36.3063957,"lon":136.3987318,"diam":"75"},{"id":"001954","type":"消火栓","addr":"栄谷町ル69番地1","mark":"","lat":36.3078482,"lon":136.3988345,"diam":"150"},{"id":"001957","type":"消火栓","addr":"栄谷町ロ29番地1","mark":"","lat":36.3052736,"lon":136.3972819,"diam":"75"},{"id":"002779","type":"防火水そう","addr":"栄谷町ワ1乙","mark":"栄谷町青年会館横","lat":36.3064012,"lon":136.3984568,"diam":"40"},{"id":"001949","type":"消火栓","addr":"栄谷町ワ6番地1","mark":"","lat":36.3062707,"lon":136.3974625,"diam":"150"},{"id":"002782","type":"防火水そう","addr":"清水町イ38-2","mark":"諏訪神社境内","lat":36.3081146,"lon":136.3889996,"diam":"41.4"},{"id":"001966","type":"消火栓","addr":"清水町イ38番地2","mark":"諏訪神社","lat":36.3081146,"lon":136.3889996,"diam":"75"},{"id":"001965","type":"消火栓","addr":"清水町イ47番地","mark":"","lat":36.3086506,"lon":136.3895606,"diam":"75"},{"id":"002783","type":"防火水そう","addr":"清水町イ53","mark":"清水町集会場敷地内","lat":36.3090692,"lon":136.3888443,"diam":"40"},{"id":"001963","type":"消火栓","addr":"松山町イ58番地","mark":"歩道","lat":36.3185769,"lon":136.3908657,"diam":"150"},{"id":"001958","type":"消火栓","addr":"松山町イ71番地","mark":"松山交差点","lat":36.31693,"lon":136.390813,"diam":"150"},{"id":"001959","type":"消火栓","addr":"松山町ハ","mark":"","lat":36.3129999,"lon":136.3889383,"diam":"75"},{"id":"001960","type":"消火栓","addr":"松山町ハ107番地","mark":"","lat":36.3133999,"lon":136.389866,"diam":"75"},{"id":"001961","type":"消火栓","addr":"松山町ハ33番地","mark":"","lat":36.3129999,"lon":136.3889383,"diam":"75"},{"id":"002780","type":"防火水そう","addr":"松山町ハ37-1","mark":"松山町集会場前","lat":36.3133416,"lon":136.3892494,"diam":"40"},{"id":"002781","type":"防火水そう","addr":"松山町ハ4-1","mark":"松山町神社境内","lat":36.3129999,"lon":136.3889383,"diam":"40"},{"id":"001962","type":"消火栓","addr":"松山町ホ3番地11","mark":"新興住宅地内","lat":36.3117585,"lon":136.3883384,"diam":"75"},{"id":"001964","type":"消火栓","addr":"松山町ロ5番地1","mark":"歩道","lat":36.3145748,"lon":136.3903103,"diam":"150"}];
+/* 初期の確認結果(現地確認の結果。元データは上のDのまま変えず、別枠で持つ。端末の記録のほうが優先) */
+const SEED={"001915":{"status":"要確認","clat":36.3032041,"clon":136.3893591,"at":"2026/10/22 12:11"},"002768":{"status":"確認済み","clat":36.3039318,"clon":136.3904766,"at":"2026/10/22 16:03"},"001914":{"status":"確認済み","clat":36.3035282,"clon":136.3951068,"at":"2026/10/23 17:45"},"001911":{"status":"確認済み","clat":36.3032274,"clon":136.390694,"at":"2026/10/22 16:01"},"002770":{"status":"確認済み","clat":36.3018107,"clon":136.3906433,"at":"2026/10/22 15:58"},"001918":{"status":"確認済み","clat":36.3018417,"clon":136.3907773,"at":"2026/10/22 15:59"},"001994":{"status":"確認済み","clat":36.3011848,"clon":136.3828493,"at":"2026/10/23 17:07"},"002788":{"status":"確認済み","clat":36.3004078,"clon":136.3832403,"at":"2026/10/22 15:54"},"001995":{"status":"確認済み","clat":36.3002342,"clon":136.3832652,"at":"2026/10/22 15:56"},"001931":{"status":"確認済み","clat":36.3017714,"clon":136.4036843,"at":"2026/10/23 17:36"},"001932":{"status":"確認済み","clat":36.3018103,"clon":136.4030487,"at":"2026/10/23 17:40"},"001933":{"status":"確認済み","clat":36.3024159,"clon":136.402967,"at":"2026/10/23 17:38"},"001929":{"status":"確認済み","clat":36.3021837,"clon":136.4047662,"at":"2026/10/23 17:30"},"001927":{"status":"確認済み","clat":36.3026743,"clon":136.4057045,"at":"2026/10/23 17:27"},"001926":{"status":"確認済み","clat":36.3028887,"clon":136.4044365,"at":"2026/10/23 17:26"},"002771":{"status":"確認済み","clat":36.3025473,"clon":136.4047063,"at":"2026/10/23 17:30"},"001930":{"status":"確認済み","clat":36.3023827,"clon":136.4038196,"at":"2026/10/23 17:32"},"002772":{"status":"確認済み","clat":36.3017982,"clon":136.403933,"at":"2026/10/23 17:33"},"001928":{"status":"確認済み","clat":36.3017323,"clon":136.4045258,"at":"2026/10/23 17:34"},"001925":{"status":"確認済み","clat":36.3033656,"clon":136.4034264,"at":"2026/10/23 17:24"},"001924":{"status":"確認済み","clat":36.3036637,"clon":136.4018976,"at":"2026/10/23 17:23"},"001948":{"status":"確認済み","clat":36.3031877,"clon":136.3969141,"at":"2026/10/23 17:43"},"001950":{"status":"確認済み","at":"2026/10/23 17:19"},"001949":{"status":"確認済み","clat":36.3060493,"clon":136.3974666,"at":"2026/10/23 17:48"}};
+const KEY="shouri_survey_v1";
+const ST={"":"未確認",ok:"確認済み",check:"要確認",gone:"なし・撤去"};
+const LBL2C={"":"","確認済み":"ok","要確認":"check","なし・撤去":"gone"};
+const LAT_MIN=36.2,LAT_MAX=36.4,LON_MIN=136.3,LON_MAX=136.5;
+const $=id=>document.getElementById(id);
+const h=(t,p,...c)=>{const e=document.createElement(t);for(const k in p||{}){if(k==="class")e.className=p[k];else if(k.slice(0,2)==="on")e.addEventListener(k.slice(2),p[k]);else e.setAttribute(k,p[k])}c.flat().filter(x=>x!=null&&x!==false).forEach(x=>e.append(x));return e};
+let canStore=true;
+try{localStorage.setItem(KEY+"_t","1");localStorage.removeItem(KEY+"_t")}catch(e){canStore=false}
+let S={},A=[],WHO="",SEQ={},U={},me=null,meP=null,watch=null,R=[],BY={},DUP={},M={},sel=null,mv=null,map=null,layer=null,tiles={};
+const msg=t=>{$("msg").textContent=t||""};
+const code=r=>LBL2C[r.status]||"";
+const eff=r=>(r.clat!=null&&r.clon!=null)?[r.clat,r.clon]:[r.lat,r.lon];
+const town=r=>{const m=/^(.+?町)/.exec(r.addr);return m?m[1]:"その他"};
+const key=r=>r.lat+"|"+r.lon;
+const gmap=(a,b)=>h("a",{href:"https://www.google.com/maps?q="+a+","+b,target:"_blank",rel:"noopener noreferrer"},"Googleマップで開く");
+const dist=(a,b,c,d)=>{const E=6371000,r=Math.PI/180,x=(d-b)*r*Math.cos((a+c)/2*r),y=(c-a)*r;return Math.round(Math.hypot(x,y)*E)};
+const desc=r=>r.type+(r.diam?" / 口径"+r.diam+"mm":"")+(r.mark?" / "+r.mark:"");
+const p2=n=>String(n).padStart(2,"0");
+const nowStr=()=>{const d=new Date();return d.getFullYear()+"/"+p2(d.getMonth()+1)+"/"+p2(d.getDate())+" "+p2(d.getHours())+":"+p2(d.getMinutes())};
+function gps(cb){
+ if(!navigator.geolocation){msg("この端末では現在地を取得できません。");return}
+ msg("現在地を取得しています…");
+ navigator.geolocation.getCurrentPosition(p=>{msg("");cb(+p.coords.latitude.toFixed(7),+p.coords.longitude.toFixed(7),Math.round(p.coords.accuracy))},()=>msg("現在地を取得できませんでした。端末の位置情報の許可を確認してください。"),{enableHighAccuracy:true,timeout:20000,maximumAge:0});
+}
+
+/* ---------- 記録(この端末のブラウザ内) ---------- */
+function loadState(){
+ try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&s.v===1){S=s.S||{};A=Array.isArray(s.A)?s.A:[];WHO=s.who||"";SEQ=s.seq||{};U=s.un||{}}}catch(e){}
+}
+function persist(){
+ if(!canStore)return;
+ try{localStorage.setItem(KEY,JSON.stringify({v:1,S:S,A:A,who:WHO,seq:SEQ,un:U}))}catch(e){canStore=false;$("nosave").hidden=false}
+}
+function rebuild(){
+ R=D.map(d=>Object.assign({status:"",clat:null,clon:null,note:"",who:"",at:""},d,SEED[d.id]||{},S[d.id]||{})).concat(A);
+ BY={};R.forEach(x=>BY[x.id]=x);DUP=dupCalc();
+}
+function dupCalc(){const d={};R.forEach(r=>{d[key(r)]=(d[key(r)]||0)+1});return d}
+function inRange(a,o){return isFinite(a)&&isFinite(o)&&a>=LAT_MIN&&a<=LAT_MAX&&o>=LON_MIN&&o<=LON_MAX}
+function save(id,patch){
+ if(!WHO){msg("先に上の「あなたの名前」を入れてください。");return false}
+ if(("clat" in patch)&&patch.clat!=null&&!inRange(patch.clat,patch.clon)){msg("緯度・経度が想定範囲外です。");return false}
+ const stamp={who:WHO,at:nowStr()},a=A.find(x=>x.id===id);
+ if(a)Object.assign(a,patch,stamp);else S[id]=Object.assign(S[id]||{},patch,stamp);
+ U[id]=1;persist();msg("");touch(id);return true;
+}
+function delRow(id){
+ const i=A.findIndex(x=>x.id===id);
+ if(i<0){msg("この地点は削除できません。");return}
+ const nm=A[i].addr;
+ A.splice(i,1);delete U[id];persist();
+ if(mv&&mv.id===id)stopMove();
+ if(M[id]){M[id].remove();delete M[id]}
+ if(sel===id)sel=null;
+ rebuild();render();
+ msg("削除しました: "+nm);
+}
+function saveQuiet(id,patch){
+ if(!WHO){msg("先に上の「あなたの名前」を入れてください。");return false}
+ const stamp={who:WHO,at:nowStr()},a=A.find(x=>x.id===id);
+ if(a)Object.assign(a,patch,stamp);else S[id]=Object.assign(S[id]||{},patch,stamp);
+ U[id]=1;persist();msg("");rebuild();summary();
+ const u=$("upd");if(u&&sel===id)u.textContent=updText(BY[id]);
+ return true;
+}
+function touch(id){
+ rebuild();
+ const r=BY[id],m=M[id];
+ if(m){m.setLatLng(eff(r));m.setIcon(icon(r,id===sel))}else addMarker(r);
+ render();
+}
+
+/* ---------- 地図 ---------- */
+function initMap(){
+ if(typeof L==="undefined"){$("map").textContent="地図を読み込めませんでした。通信を確認してください。(一覧は使えます)";return}
+ map=L.map("map",{maxZoom:18}).setView([36.305,136.391],15);
+ const att='<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener noreferrer">地理院タイル</a>';
+ tiles.std=L.tileLayer("https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png",{attribution:att,maxZoom:18,maxNativeZoom:18});
+ tiles.photo=L.tileLayer("https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg",{attribution:att+"(写真)",maxZoom:18,maxNativeZoom:18});
+ tiles.std.addTo(map);layer=L.layerGroup().addTo(map);
+ setTimeout(()=>map.invalidateSize(),0);
+}
+function setBase(k){
+ if(!map)return;
+ const o=k==="std"?"photo":"std";
+ if(map.hasLayer(tiles[o]))map.removeLayer(tiles[o]);
+ if(!map.hasLayer(tiles[k]))tiles[k].addTo(map);
+ $("bm").setAttribute("aria-pressed",k==="std");$("bp").setAttribute("aria-pressed",k==="photo");
+}
+function icon(r,on){
+ const cls="pin "+(r.type==="防火水そう"?"tank":"hyd")+" s-"+(code(r)||"none")+(on?" sel":"");
+ return L.divIcon({className:"",html:'<div class="pinw"><div class="'+cls+'"></div></div>',iconSize:[26,26],iconAnchor:[13,13]});
+}
+function addMarker(r){
+ if(!map)return;const p=eff(r);if(p[0]==null)return;
+ const m=L.marker(p,{icon:icon(r,r.id===sel),title:r.addr,keyboard:false});
+ m.on("click",()=>select(r.id));m.addTo(layer);M[r.id]=m;
+}
+function drawMarkers(){if(!map)return;layer.clearLayers();M={};R.forEach(addMarker)}
+function fit(){
+ if(!map)return;
+ const pts=R.map(eff).filter(p=>p[0]!=null);
+ if(pts.length)map.fitBounds(pts,{padding:[20,20],maxZoom:17});
+}
+
+/* ---------- 選択・位置の修正 ---------- */
+function select(id){
+ if(mv&&mv.id!==id)stopMove();
+ const old=sel;sel=id;
+ if(old&&M[old]&&BY[old])M[old].setIcon(icon(BY[old],false));
+ if(id&&M[id]){M[id].setIcon(icon(BY[id],true));map.panTo(M[id].getLatLng())}
+ renderList();renderBar();
+}
+function startMove(id){
+ if(!map){msg("地図が使えないため、位置は直せません。");return}
+ select(id);stopMove();
+ const r=BY[id],p=eff(r);
+ const mk=L.marker(p,{draggable:true,zIndexOffset:1000,icon:L.divIcon({className:"",html:'<div class="mv"></div>',iconSize:[26,26],iconAnchor:[13,13]})}).addTo(map);
+ const og=L.marker([r.lat,r.lon],{interactive:false,icon:L.divIcon({className:"",html:'<div class="orig"></div>',iconSize:[16,16],iconAnchor:[8,8]})}).addTo(map);
+ const ln=L.polyline([[r.lat,r.lon],p],{color:"#333",weight:2,dashArray:"4 4"}).addTo(map);
+ mv={id,mk,og,ln};
+ mk.on("drag",updMove);mk.on("dragend",updMove);map.on("click",onMapClick);
+ renderBar();$("map").scrollIntoView({block:"start",behavior:"smooth"});
+}
+function onMapClick(e){if(mv){mv.mk.setLatLng(e.latlng);updMove()}}
+function updMove(){
+ if(!mv)return;
+ const r=BY[mv.id],p=mv.mk.getLatLng();
+ mv.ln.setLatLngs([[r.lat,r.lon],p]);
+ const el=$("mvdist");if(el)el.textContent="登録位置から約"+dist(r.lat,r.lon,p.lat,p.lng)+"m 動かしました。";
+}
+function stopMove(){
+ if(!mv)return;
+ mv.mk.remove();mv.og.remove();mv.ln.remove();map.off("click",onMapClick);mv=null;renderBar();
+}
+function saveMove(){
+ if(!mv)return;
+ const p=mv.mk.getLatLng(),id=mv.id;
+ if(save(id,{clat:+p.lat.toFixed(7),clon:+p.lng.toFixed(7)}))stopMove();
+}
+function resetPos(){if(mv&&save(mv.id,{clat:null,clon:null}))stopMove()}
+function gpsMove(){
+ gps((a,o,acc)=>{if(!mv)return;mv.mk.setLatLng([a,o]);map.panTo([a,o]);updMove();msg("現在地を取得しました(誤差約"+acc+"m)。保存を押すと確定します。")});
+}
+
+/* ---------- 画面 ---------- */
+const updText=r=>"最終更新: "+[r.who,r.at].filter(Boolean).join(" / ");
+const sb=r=>h("div",{class:"btns"},["ok","check","gone",""].map(k=>h("button",{"aria-pressed":code(r)===k,onclick:()=>save(r.id,{status:k===""?"":ST[k]})},ST[k])));
+function summary(){
+ const cnt={ok:0,check:0,gone:0};R.forEach(r=>{const s=code(r);if(cnt[s]!=null)cnt[s]++});
+ const n=R.length,rest=n-cnt.ok-cnt.check-cnt.gone;
+ $("bar").replaceChildren(...[["ok",cnt.ok],["check",cnt.check],["gone",cnt.gone]].map(x=>{const i=h("i");i.style.width=(n?x[1]/n*100:0)+"%";i.style.background="var(--"+x[0]+")";return i}));
+ $("sum").textContent="確認済み "+cnt.ok+" / 要確認 "+cnt.check+" / なし・撤去 "+cnt.gone+" / 未確認 "+rest+"(全"+n+"件)";
+ const un=Object.keys(U).length;$("unsaved").hidden=!un;$("unsaved").textContent=un?"CSVに保存していない記録が "+un+"件 あります。":"";
+}
+function card(r){
+ const st=code(r),open=sel===r.id;
+ const c=h("article",{class:"card s-"+(st||"none"),id:"c"+r.id});
+ const tags=[ST[st]];
+ if(r.id.indexOf("新")===0)tags.push("新規登録");
+ if(r.clat==null&&DUP[key(r)]>1)tags.push("座標重複(同じ座標に他"+(DUP[key(r)]-1)+"件)");
+ if(r.clat!=null)tags.push("位置修正済み");
+ if(meP)tags.unshift("現在地から"+farText(far(r)));
+ c.append(h("button",{class:"head","aria-expanded":open,onclick:()=>select(open?null:r.id)},h("strong",{},r.addr),h("span",{class:"sub"},desc(r)),h("span",{class:"tag"},tags.join(" / "))));
+ if(open){
+  const b=h("div",{class:"body"});
+  b.append(sb(r));
+  if(A.some(x=>x.id===r.id))b.append(h("label",{class:"small"},"住所",h("input",{type:"text",value:r.addr,"aria-label":"住所",onchange:e=>{
+   const old=BY[r.id].addr,t=town(BY[r.id]),v=e.target.value.trim();
+   const nv=!v?t:(/^.+?町/.test(v)?v:t+v);
+   if(!saveQuiet(r.id,{addr:nv})){e.target.value=old;return}
+   e.target.value=nv;const st=c.querySelector(".head strong");if(st)st.textContent=nv;
+   const it=$("info").querySelector("strong");if(it&&!mv)it.textContent=nv;
+   if(M[r.id]){M[r.id].options.title=nv;const el=M[r.id].getElement();if(el)el.title=nv}
+  }})));
+  b.append(h("input",{type:"text",placeholder:"メモ(状態、場所の補足など)",value:r.note||"","aria-label":"メモ",onchange:e=>saveQuiet(r.id,{note:e.target.value})}));
+  b.append(h("button",{onclick:()=>startMove(r.id)},"ピンを動かして位置を直す"));
+  b.append(h("div",{class:"small"},"登録位置: "+r.lat+", "+r.lon+" ",gmap(r.lat,r.lon)));
+  if(r.clat!=null)b.append(h("div",{class:"small"},"修正後の位置: "+r.clat+", "+r.clon+"(登録位置から約"+dist(r.lat,r.lon,r.clat,r.clon)+"m) ",gmap(r.clat,r.clon)));
+  if(r.who||r.at)b.append(h("div",{class:"small",id:"upd"},updText(r)));
+  if(A.some(x=>x.id===r.id)){
+   const dz=h("div",{class:"fg"});
+   const ask=()=>dz.replaceChildren(
+    h("div",{class:"small"},"この地点を削除します。元に戻せません。"),
+    h("div",{class:"row"},h("button",{class:"pri",onclick:()=>delRow(r.id)},"本当に削除する"),h("button",{onclick:()=>idle()},"やめる")));
+   const idle=()=>dz.replaceChildren(h("button",{onclick:ask},"この地点を削除する"));
+   idle();b.append(dz);
+  }
+  c.append(b);
+ }
+ return c;
+}
+function renderList(){
+ const ft=$("ft").value,fs=$("fs").value,fy=$("fy").value,q=$("q").value.trim();
+ const list=R.filter(r=>(ft==="all"||town(r)===ft)&&(fs==="all"||code(r)===fs)&&(fy==="all"||r.type===fy)&&(!q||(r.addr+" "+r.mark).indexOf(q)>=0));
+ if(meP)list.sort((a,b)=>far(a)-far(b));
+ $("list").replaceChildren(h("h2",{},"地点一覧("+list.length+"件)"),...list.map(card));
+}
+function renderBar(){
+ const b=$("info"),r=sel?BY[sel]:null;
+ if(mv){
+  const rr=BY[mv.id];
+  b.replaceChildren(h("strong",{},rr.addr+" の位置を直しています"),h("div",{class:"small"},"青いピンをドラッグするか、地図をタップした場所に動かします。点線の丸が登録位置です。"),h("div",{class:"small",id:"mvdist"}),h("div",{class:"row"},h("button",{class:"pri",onclick:saveMove},"この位置で保存"),h("button",{onclick:gpsMove},"現在地に合わせる"),rr.clat!=null?h("button",{onclick:resetPos},"修正を取り消す"):null,h("button",{onclick:stopMove},"やめる")));
+  updMove();return;
+ }
+ if(!r){b.replaceChildren(h("div",{class:"small"},"地図のピンをタップするか、下の一覧から地点を選んでください。"));return}
+ b.replaceChildren(h("strong",{},r.addr),h("div",{class:"small"},desc(r)),sb(r),h("div",{class:"row"},h("button",{onclick:()=>startMove(r.id)},"ピンを動かして位置を直す"),h("button",{onclick:()=>{const e=$("c"+r.id);if(e)e.scrollIntoView({block:"start",behavior:"smooth"})}},"一覧で開く(メモ)")));
+}
+function render(){summary();renderList();renderBar()}
+function buildFilters(){
+ const ft=$("ft"),cur=ft.value,towns=[];
+ R.forEach(r=>{const t=town(r);if(towns.indexOf(t)<0)towns.push(t)});
+ ft.replaceChildren(h("option",{value:"all"},"全ての町"),...towns.map(t=>h("option",{value:t},t)));
+ ft.value=towns.indexOf(cur)>=0?cur:"all";
+}
+
+/* ---------- 新規登録 ---------- */
+const NEAR_M=300; /* この距離(m)以内の、最も近い登録済み地点の町名を使う */
+function nearTown(a,o){
+ let best=null,bd=NEAR_M+1;
+ D.forEach(d=>{const p=eff(BY[d.id]),x=dist(a,o,p[0],p[1]);if(x<bd){bd=x;best=town(d)}});
+ return best;
+}
+function buildForm(){
+ const f=$("form"),v={type:"消火栓"},towns=[];
+ D.forEach(r=>{const t=town(r);if(t!=="その他"&&towns.indexOf(t)<0)towns.push(t)});
+ const ty=["消火栓","防火水そう"].map(t=>h("button",{"aria-pressed":t===v.type,onclick:()=>{v.type=t;ty.forEach(b=>b.setAttribute("aria-pressed",b.textContent===t))}},t));
+ const tw=h("select",{"aria-label":"町名"},towns.map(t=>h("option",{value:t},t)));
+ const ad=h("input",{type:"text",placeholder:"住所または目印(例:ヤ12 ○○商店前)","aria-label":"住所または目印"});
+ const di=h("input",{type:"text",placeholder:"口径(mm)。不明なら空欄","aria-label":"口径"});
+ const la=h("input",{type:"number",step:"any",placeholder:"緯度","aria-label":"緯度"}),lo=h("input",{type:"number",step:"any",placeholder:"経度","aria-label":"経度"});
+ const pick=()=>{const t=nearTown(parseFloat(la.value),parseFloat(lo.value));if(t){tw.value=t;msg("町名を「"+t+"」にしました。違うときは選び直してください。")}else msg("近くに登録済みの地点がないため、町名は自分で選んでください。")};
+ const gc=h("button",{onclick:()=>{if(!map){msg("地図が使えません。");return}const c=map.getCenter();la.value=c.lat.toFixed(7);lo.value=c.lng.toFixed(7);pick()}},"地図の中心を使う");
+ const g=h("button",{onclick:()=>gps((a,o)=>{la.value=a;lo.value=o;pick()})},"現在地を入れる");
+ const ok=h("button",{class:"pri",onclick:()=>{
+  const a=parseFloat(la.value),o=parseFloat(lo.value),raw=ad.value.trim(),dm=di.value.trim();
+  if(!WHO){msg("先に上の「あなたの名前」を入れてください。");return}
+  if(isNaN(a)||isNaN(o)){msg("緯度・経度を入力してください。");return}
+  if(!inRange(a,o)){msg("緯度・経度が想定範囲外です。");return}
+  if(dm&&!/^\d+(\.\d+)?$/.test(dm)){msg("口径は数字で入力してください。");return}
+  const pre="新-"+WHO+"-";
+  let mine=SEQ[WHO]||0;
+  A.forEach(x=>{if(x.id.indexOf(pre)===0){const n=parseInt(x.id.slice(pre.length),10);if(n>mine)mine=n}});
+  mine++;SEQ[WHO]=mine;
+  const row={id:pre+String(mine).padStart(3,"0"),type:v.type,addr:raw?(raw.indexOf(tw.value)===0?raw:tw.value+raw):tw.value,mark:"",lat:+a.toFixed(7),lon:+o.toFixed(7),diam:dm,status:"確認済み",clat:null,clon:null,note:"",who:WHO,at:nowStr()};
+  A.push(row);U[row.id]=1;persist();msg("");touch(row.id);select(row.id);
+  ad.value=di.value=la.value=lo.value="";
+ }},"この内容で登録");
+ f.append(h("div",{class:"row"},ty),tw,ad,di,h("div",{class:"row"},la,lo),h("div",{class:"row"},gc,g),ok);
+}
+
+/* ---------- CSV ---------- */
+function makeCsv(){
+ if(!WHO){msg("先に上の「あなたの名前」を入れてください。");return null}
+ const q=x=>'"'+String(x==null?"":x).replace(/"/g,'""')+'"';
+ const L2=[["ID","種別","住所","目印","緯度","経度","口径(mm)","確認状況","修正緯度","修正経度","メモ","確認者","確認日時"]];
+ R.forEach(r=>L2.push([r.id,r.type,r.addr,r.mark,r.lat,r.lon,r.diam,r.status,r.clat,r.clon,r.note,r.who,r.at]));
+ const d=new Date(),name="勅使地区_消防水利_台帳_"+WHO+"_"+d.getFullYear()+p2(d.getMonth()+1)+p2(d.getDate())+".csv";
+ return{name,file:new File(["\ufeff"+L2.map(r=>r.map(q).join(",")).join("\r\n")],name,{type:"text/csv"})};
+}
+function csvDone(u){for(const k in u)delete U[k];persist();summary()}
+function exportCsv(){
+ const c=makeCsv();if(!c)return;
+ try{
+  const a=h("a",{href:URL.createObjectURL(c.file),download:c.name});
+  document.body.append(a);a.click();a.remove();
+  csvDone(Object.assign({},U));msg("CSVを保存しました。(ファイル名: "+c.name+")");
+ }catch(e){msg("保存できませんでした。")}
+}
+async function shareCsv(){
+ const c=makeCsv();if(!c)return;
+ const u=Object.assign({},U),at={};for(const k in u)at[k]=JSON.stringify(BY[k]);
+ try{
+  await navigator.share({files:[c.file],title:c.name});
+  for(const k in u)if(JSON.stringify(BY[k])!==at[k])delete u[k]; /* 送っている間に変えた分は未保存のまま */
+  csvDone(u);msg("CSVを渡しました。送り先に届いたか確認してください。");
+ }catch(e){msg(e&&e.name==="AbortError"?"送るのをやめました。":"送れませんでした。「CSVを保存」を使ってください。")}
+}
+function canShareCsv(){try{return!!(navigator.canShare&&navigator.canShare({files:[new File(["x"],"x.csv",{type:"text/csv"})]}))}catch(e){return false}}
+
+/* ---------- 現在地と近い順 ---------- */
+function nearOff(){
+ if(watch!=null)navigator.geolocation.clearWatch(watch);
+ watch=null;me=null;meP=null;if(meM){meM.remove();meM=null}if(meC){meC.remove();meC=null}
+ $("near").setAttribute("aria-pressed","false");$("resort").hidden=true;msg("");renderList();
+}
+let meM=null,meC=null;
+function nearOn(){
+ if(!navigator.geolocation){msg("この端末では現在地を取得できません。");return}
+ msg("現在地を取得しています…");$("near").setAttribute("aria-pressed","true");
+ watch=navigator.geolocation.watchPosition(p=>{
+  const a=p.coords.latitude,o=p.coords.longitude,acc=Math.round(p.coords.accuracy),first=!me;
+  me=[a,o];
+  if(map){
+   if(!meM){meC=L.circle(me,{radius:acc,color:"#1d6fd8",weight:1,fillOpacity:.1,interactive:false}).addTo(map);meM=L.marker(me,{interactive:false,keyboard:false,zIndexOffset:900,icon:L.divIcon({className:"",html:'<div class="me"></div>',iconSize:[18,18],iconAnchor:[9,9]})}).addTo(map)}
+   else{meM.setLatLng(me);meC.setLatLng(me).setRadius(acc)}
+  }
+  if(first){
+   $("resort").hidden=false;meP=me;renderList();
+   if(inRange(a,o)){if(map&&!mv)map.setView(me,17);msg("近い順に並べました(誤差約"+acc+"m)。移動したら「並べ直す」を押してください。")}
+   else msg("近い順に並べました。いまの場所は勅使地区から離れています。");
+  }
+ },e=>{if(me&&e.code!==1)return;nearOff();msg("現在地を取得できませんでした。端末の位置情報の許可を確認してください。")},{enableHighAccuracy:true,timeout:20000,maximumAge:5000});
+}
+function resort(){if(!me)return;meP=me;renderList();if(map&&!mv&&inRange(me[0],me[1]))map.panTo(me);msg("いまの場所から近い順に並べ直しました。")}
+const far=r=>{const p=eff(r);return dist(meP[0],meP[1],p[0],p[1])};
+const farText=m=>m<1000?"約"+m+"m":"約"+(m/1000).toFixed(1)+"km";
+
+/* ---------- CSVの読み込み ---------- */
+function parseCsv(t){
+ t=t.replace(/^\ufeff/,"");const out=[];let row=[],c="",q=false;
+ for(let i=0;i<t.length;i++){const x=t[i];
+  if(q){if(x==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=x}
+  else if(x==='"')q=true;
+  else if(x===","){row.push(c);c=""}
+  else if(x==="\n"||x==="\r"){if(x==="\r"&&t[i+1]==="\n")i++;row.push(c);out.push(row);row=[];c=""}
+  else c+=x}
+ if(c!==""||row.length){row.push(c);out.push(row)}
+ return out.filter(r=>r.some(v=>v!==""));
+}
+/* 日時を「2026/10/22 09:05」の形にそろえる(Excelで保存し直すと形が変わるため) */
+function normAt(t){const m=/^(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})[ T]+(\d{1,2}):(\d{1,2})/.exec(t);return m?m[1]+"/"+p2(+m[2])+"/"+p2(+m[3])+" "+p2(+m[4])+":"+p2(+m[5]):""}
+/* 取り込み内容を計算するだけで、まだ保存しない */
+function planImport(text){
+ const L2=parseCsv(text),H=["ID","種別","住所","目印","緯度","経度","口径(mm)","確認状況","修正緯度","修正経度","メモ","確認者","確認日時"];
+ const hd=(L2[0]||[]).map(x=>x.trim()),ix=H.map(n=>hd.indexOf(n));
+ if(ix.some(i=>i<0))return{err:"このアプリのCSVではないようです。見出しが合いません。"};
+ const base={};D.forEach(d=>base[d.id]=1);
+ const p={S:{},add:[],upd:[],same:0,bad:0},num=x=>x===""?null:Number(x),A2=A.slice();
+ L2.slice(1).forEach(row=>{
+  const g=i=>(row[ix[i]]||"").trim();
+  let id=g(0);if(/^\d{1,6}$/.test(id))id=id.padStart(6,"0");
+  const lat=num(g(4)),lon=num(g(5)),cla=num(g(8)),clo=num(g(9)),at=normAt(g(12));
+  const v={status:g(7),clat:cla,clon:clo,note:g(10),who:g(11),at};
+  if(!(v.status in LBL2C)||(g(12)&&!at)||(cla===null)!==(clo===null)||(cla!==null&&!inRange(cla,clo))){p.bad++;return}
+  if(base[id]){
+   if(!v.who&&!at&&!v.status&&cla===null&&!v.note){p.same++;return}
+   const cur=p.S[id]||BY[id];
+   if(at>cur.at||(at===cur.at&&!cur.who&&v.who))p.S[id]=v;else p.same++;
+   return;
+  }
+  if(id.indexOf("新-")!==0||lat===null||lon===null||!inRange(lat,lon)||(g(1)!=="消火栓"&&g(1)!=="防火水そう")||!g(2)){p.bad++;return}
+  const n=Object.assign({id,type:g(1),addr:g(2),mark:g(3),lat,lon,diam:g(6)},v);
+  const e=A2.find(x=>x.lat===lat&&x.lon===lon&&x.type===n.type);
+  if(e){if(at>e.at)p.upd.push([e.id,Object.assign({addr:n.addr,mark:n.mark,diam:n.diam},v)]);else p.same++;return}
+  if(A2.some(x=>x.id===id)){ /* 別の地点が同じIDを使っている → 番号を付け直す */
+   const pre=id.replace(/\d+$/,"");let k=1;
+   while(A2.some(x=>x.id===pre+String(k).padStart(3,"0")))k++;
+   n.id=pre+String(k).padStart(3,"0");
+  }
+  A2.push(n);p.add.push(n);
+ });
+ return p;
+}
+function applyImport(p){
+ for(const id in p.S)S[id]=Object.assign({},p.S[id]);
+ p.upd.forEach(u=>Object.assign(A.find(x=>x.id===u[0]),u[1]));
+ A=A.concat(p.add);
+ persist();stopMove();sel=null;rebuild();buildFilters();drawMarkers();fit();render();
+}
+async function readImport(f){
+ const o=$("impr"),done=t=>{o.replaceChildren(h("div",{class:"small"},t));$("imp").value=""};
+ let t;
+ try{const b=await f.arrayBuffer();
+  try{t=new TextDecoder("utf-8",{fatal:true}).decode(b)}catch(e){t=new TextDecoder("shift_jis").decode(b)}
+ }catch(e){done("ファイルを読めませんでした。");return}
+ const p=planImport(t);
+ if(p.err){done(p.err);return}
+ const u=Object.keys(p.S).length+p.upd.length,rest="変更なし "+p.same+"件"+(p.bad?" / 読めない行 "+p.bad+"件(取り込みません)":"");
+ if(!u&&!p.add.length){done("取り込む記録はありませんでした。"+rest);return}
+ o.replaceChildren(h("div",{},"更新 "+u+"件 / 新しい地点 "+p.add.length+"件 / "+rest),
+  h("div",{class:"row"},h("button",{class:"pri",onclick:()=>{applyImport(p);done(canStore?"取り込みました。(更新 "+u+"件 / 新しい地点 "+p.add.length+"件)":"画面には取り込みましたが、この端末に保存できませんでした。")}},"取り込む"),h("button",{onclick:()=>done("取り込みをやめました。")},"やめる")));
+}
+
+/* ---------- ホーム画面アプリ ---------- */
+function initApp(){
+ const net=()=>{$("offline").hidden=navigator.onLine!==false};
+ addEventListener("online",net);addEventListener("offline",net);net();
+ const alone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+ $("inst").hidden=alone;
+ let ev=null;
+ addEventListener("beforeinstallprompt",e=>{e.preventDefault();ev=e;$("instb").hidden=false});
+ addEventListener("appinstalled",()=>{$("inst").hidden=true});
+ $("instb").onclick=()=>{if(ev){ev.prompt();ev=null;$("instb").hidden=true}};
+ if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+ if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+
+/* ---------- 起動 ---------- */
+function init(){
+ loadState();
+ if(!canStore)$("nosave").hidden=false;
+ $("who").value=WHO;
+ $("who").onchange=e=>{WHO=e.target.value.trim();$("who").value=WHO;persist()};
+ $("fs").append(h("option",{value:"all"},"全ての状況"),...Object.keys(ST).map(k=>h("option",{value:k},ST[k])));
+ $("fy").append(h("option",{value:"all"},"全ての種別"),h("option",{value:"消火栓"},"消火栓"),h("option",{value:"防火水そう"},"防火水そう"));
+ $("ft").onchange=$("fs").onchange=$("fy").onchange=renderList;
+ $("q").oninput=renderList;
+ $("exp").onclick=exportCsv;$("share").onclick=shareCsv;$("share").hidden=!canShareCsv();
+ $("near").onclick=()=>watch==null?nearOn():nearOff();$("resort").onclick=resort;
+ $("bm").onclick=()=>setBase("std");$("bp").onclick=()=>setBase("photo");
+ $("imp").onchange=e=>{const f=e.target.files[0];if(f)readImport(f)};
+ initApp();
+ rebuild();initMap();buildFilters();drawMarkers();fit();buildForm();render();
+}
+init();
+</script></body></html>
